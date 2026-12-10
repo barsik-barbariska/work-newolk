@@ -1,6 +1,9 @@
-/* Учёт работы — приложение */
+/* Учёт работы — приложение
+   Версия: меняется здесь и в index.html (?v=...), иначе телефон возьмёт файл из кеша. */
 (function(){
 'use strict';
+var VERSION='1.1.0';
+var BUILD='10.12.2026';
 
 /* ---------------- утилиты ---------------- */
 var WEEK=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
@@ -593,7 +596,9 @@ function renderMore(){
     +'<div class="card">'
     +'<div class="row" data-wipe="1"><span class="grow" style="color:var(--danger)">Очистить демо-данные<div class="sub">Удалить примеры, оставить только ваши записи</div></span></div>'
     +'</div>'
-    +'<p class="foot">Данные хранятся только на этом устройстве.<br>Копия базы сохраняется в файл по кнопке выше.</p>';
+    +'<div class="card"><div class="row"><span class="grow" style="color:var(--text2)">Версия</span>'
+    +'<span style="font-weight:700;font-size:13px;color:var(--text2)">'+VERSION+' · '+BUILD+'</span></div></div>'
+    +'<p class="foot">Данные хранятся только на этом устройстве, копия — в файл по кнопке выше.</p>';
   $('moreBody').innerHTML=html;
 }
 
@@ -1482,11 +1487,13 @@ function importJson(file){
   rd.readAsText(file);
 }
 
-window.__rabota={buildXlsx:buildXlsx,state:function(){return S;}};
+window.__rabota={buildXlsx:buildXlsx,state:function(){return S;},version:VERSION,build:BUILD};
 
 if('serviceWorker' in navigator && location.protocol!=='file:'){
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      if(reg.update) reg.update().catch(function(){});
+    }).catch(function(){});
   });
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
