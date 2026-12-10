@@ -480,7 +480,17 @@ function openPartEdit(id){
   UI.pe=p?{id:p.id,name:p.name,desc:p.desc,tags:p.tags.slice(),stages:p.stages.slice()}:{id:null,name:'',desc:'',tags:[],stages:[]};
   renderPartEdit(); go('partedit');
 }
+var PE_RENDERED=null;
+function syncPe(){
+  if(UI.screen!=='partedit'||!UI.pe) return;
+  if(PE_RENDERED!==(UI.pe.id||'new')) return;
+  var n=$('peName'), d=$('peDesc');
+  if(n) UI.pe.name=n.value;
+  if(d) UI.pe.desc=d.value;
+}
+
 function renderPartEdit(){
+  syncPe();
   var pe=UI.pe;
   var isNew=!pe.id;
   $('peTitle').textContent=isNew?'Новая деталь':'Изменить';
@@ -508,6 +518,7 @@ function renderPartEdit(){
     +(!isNew?'<button class="danger-soft" id="peDelete" style="margin-top:14px">Удалить деталь</button>':'')
     +'</div>';
   $('peBody').innerHTML=html;
+  PE_RENDERED=UI.pe.id||'new';
 }
 
 /* ---------------- выгрузка ---------------- */
