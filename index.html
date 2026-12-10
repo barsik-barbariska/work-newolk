@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#F2F2F7" id="metaTheme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Работы">
+<title>Учёт работы</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css">
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('rabota.theme')||'system';
+    var d=t==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;
+    document.documentElement.setAttribute('data-theme',d);
+    var a=localStorage.getItem('rabota.accent');
+    if(a){document.documentElement.style.setProperty('--accent',a);}
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+<div id="app">
+
+  <!-- РАБОТЫ -->
+  <section class="screen on" id="s-works">
+    <div class="hdr">
+      <div><div class="ov">Журнал работ</div><h1 class="h1">Работы</h1></div>
+    </div>
+    <div class="rangebar" data-range="works">
+      <div class="df"><span class="dl">с</span><span class="dv" id="wFromTxt">—</span><input type="date" id="wFrom"></div>
+      <span class="dash">–</span>
+      <div class="df"><span class="dl">по</span><span class="dv" id="wToTxt">—</span><input type="date" id="wTo"></div>
+      <button class="tb" id="wToday">сегодня</button>
+    </div>
+    <div class="sorts" id="sortsWorks"></div>
+    <div class="total" id="worksTotal"></div>
+    <div class="scroll" id="worksList"></div>
+  </section>
+
+  <!-- СТАТИСТИКА -->
+  <section class="screen" id="s-stats">
+    <div class="hdr"><div><div class="ov">Сводка за период</div><h1 class="h1">Статистика</h1></div></div>
+    <div class="rangebar" data-range="stats">
+      <div class="df"><span class="dl">с</span><span class="dv" id="sFromTxt">—</span><input type="date" id="sFrom"></div>
+      <span class="dash">–</span>
+      <div class="df"><span class="dl">по</span><span class="dv" id="sToTxt">—</span><input type="date" id="sTo"></div>
+      <button class="tb" id="sToday">сегодня</button>
+    </div>
+    <p class="hint">Одинаковые записи сложены. Цифра — сколько штук ещё стоит на этапе: из количества на этапе вычитается то, что уже ушло на следующий.</p>
+    <div class="scroll" id="statsList"></div>
+  </section>
+
+  <!-- КАТАЛОГ -->
+  <section class="screen" id="s-cat">
+    <div class="hdr"><div><div class="ov">Справочники</div><h1 class="h1">Каталог</h1></div>
+      <div class="hdr-btns"><button class="iconbtn" id="catAdd" aria-label="Добавить">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button></div>
+    </div>
+    <div class="seg" id="catSeg">
+      <button class="seg-item on" data-cat="groups">Группы</button>
+      <button class="seg-item" data-cat="parts">Детали</button>
+      <button class="seg-item" data-cat="stages">Этапы</button>
+      <button class="seg-item" data-cat="tags">Теги</button>
+    </div>
+    <div class="searchbox">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.8"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="search" id="catSearch" placeholder="Поиск" autocomplete="off">
+    </div>
+    <div class="scroll" id="catList"></div>
+  </section>
+
+  <!-- КАРТОЧКА ДЕТАЛИ -->
+  <section class="screen" id="s-part">
+    <div class="hdr-back">
+      <button class="iconbtn" id="partBack" aria-label="Назад">
+        <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M7.5 1.5 1.5 8l6 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><div class="ov">Деталь</div><h1 class="h1" id="partTitle">—</h1></div>
+      <div class="hdr-btns" style="padding-top:12px">
+        <button class="iconbtn" id="partEdit" aria-label="Изменить">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14.5 6.5 3 3"/></svg>
+        </button>
+        <button class="iconbtn" id="partMore" aria-label="Ещё">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="scroll" id="partBody"></div>
+  </section>
+
+  <!-- РЕДАКТИРОВАНИЕ ДЕТАЛИ -->
+  <section class="screen" id="s-partedit">
+    <div class="hdr-back">
+      <button class="iconbtn" data-back="part" aria-label="Отмена">
+        <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M7.5 1.5 1.5 8l6 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><div class="ov">Редактирование</div><h1 class="h1" id="peTitle">Деталь</h1></div>
+    </div>
+    <div class="scroll" style="padding-bottom:40px" id="peBody"></div>
+  </section>
+
+  <!-- ВЫГРУЗКА -->
+  <section class="screen has-foot" id="s-export">
+    <div class="hdr-back">
+      <button class="iconbtn" id="expBack" aria-label="Назад">
+        <svg width="9" height="16" viewBox="0 0 9 16" fill="none"><path d="M7.5 1.5 1.5 8l6 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div style="flex:1;min-width:0"><div class="ov">Журнал за период</div><h1 class="h1">Выгрузка</h1></div>
+    </div>
+    <div class="rangebar" data-range="export">
+      <div class="df"><span class="dl">с</span><span class="dv" id="eFromTxt">—</span><input type="date" id="eFrom"></div>
+      <span class="dash">–</span>
+      <div class="df"><span class="dl">по</span><span class="dv" id="eToTxt">—</span><input type="date" id="eTo"></div>
+      <button class="tb" id="eToday">сегодня</button>
+    </div>
+    <div class="seg" id="expSeg">
+      <button class="seg-item on" data-exp="timeline">Лента</button>
+      <button class="seg-item" data-exp="parts">По деталям</button>
+    </div>
+    <div class="total" id="expTotal"></div>
+    <div class="scroll" id="expList" style="padding-bottom:20px"></div>
+    <div class="sheet-foot" style="border-top:.5px solid var(--sep);padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))">
+      <button class="primary" id="expXlsx">Скачать Excel (.xlsx)</button>
+      <button class="ghost" id="expJson" style="width:100%;margin-top:8px">Сохранить копию базы (.json)</button>
+    </div>
+  </section>
+
+  <!-- ЕЩЁ -->
+  <section class="screen" id="s-more">
+    <div class="hdr"><div><div class="ov">Настройки</div><h1 class="h1">Ещё</h1></div></div>
+    <div class="scroll" id="moreBody"></div>
+  </section>
+
+  <!-- НИЖНЕЕ МЕНЮ -->
+  <nav class="tabbar">
+    <button class="tab on" data-tab="works">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="m16 15 2 2 3.5-4" stroke-width="2"/></svg>
+      <span>Работы</span>
+    </button>
+    <button class="tab" data-tab="stats">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+      <span>Статистика</span>
+    </button>
+    <div class="tab-gap"></div>
+    <button class="tab" data-tab="cat">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span>Каталог</span>
+    </button>
+    <button class="tab" data-tab="more">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>
+      <span>Ещё</span>
+    </button>
+  </nav>
+
+  <button class="fab" id="fab" aria-label="Добавить запись">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+
+  <!-- ШТОРКА -->
+  <div class="sheet-wrap" id="sheet">
+    <div class="backdrop" data-close="sheet"></div>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="grabber"></div>
+      <div class="sheet-hdr"><h2 class="sheet-title" id="shTitle">—</h2><button class="close" data-close="sheet" aria-label="Закрыть">✕</button></div>
+      <div class="sheet-body" id="shBody"></div>
+      <div class="sheet-foot" id="shFoot" hidden></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="backdrop" data-close="modal"></div>
+    <div class="modal-card">
+      <div class="modal-t" id="mdTitle">—</div>
+      <div class="modal-s" id="mdText"></div>
+      <div class="modal-btns"><button class="ghost" id="mdNo">Отмена</button><button class="danger" id="mdYes">Удалить</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span id="toastText"></span><b id="toastAct" hidden>Отменить</b></div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
