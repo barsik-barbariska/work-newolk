@@ -11,7 +11,7 @@
 <title>Учёт работы</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="styles.css?v=1.1.0">
+<link rel="stylesheet" href="styles.css?v=1.2.0">
 <script>
 (function(){
   try{
@@ -52,7 +52,8 @@
       <div class="df"><span class="dl">по</span><span class="dv" id="sToTxt">—</span><input type="date" id="sTo"></div>
       <button class="tb" id="sToday">сегодня</button>
     </div>
-    <p class="hint">Одинаковые записи сложены. Цифра — сколько штук ещё стоит на этапе: из количества на этапе вычитается то, что уже ушло на следующий.</p>
+    <p class="hint">Одинаковые записи сложены. Цифра — сколько штук ещё стоит на этапе: из количества на этапе вычитается то, что уже ушло на следующий. В CSV статистики попадают только записи этапа «Закончен» — он отмечен зелёным.</p>
+    <button class="primary stats-export" id="statsCsv">Экспортировать статистику в CSV</button>
     <div class="scroll" id="statsList"></div>
   </section>
 
@@ -127,7 +128,7 @@
     <div class="total" id="expTotal"></div>
     <div class="scroll" id="expList" style="padding-bottom:20px"></div>
     <div class="sheet-foot" style="border-top:.5px solid var(--sep);padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))">
-      <button class="primary" id="expXlsx">Скачать Excel (.xlsx)</button>
+      <button class="primary" id="expCsv">Скачать CSV-таблицу</button>
       <button class="ghost" id="expJson" style="width:100%;margin-top:8px">Сохранить копию базы (.json)</button>
     </div>
   </section>
@@ -186,6 +187,6 @@
   <div class="toast" id="toast"><span id="toastText"></span><b id="toastAct" hidden>Отменить</b></div>
 
 </div>
-<script src="app.js?v=1.1.0"></script>
+<script src="app.js?v=1.2.0"></script>
 </body>
 </html>

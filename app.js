@@ -2,8 +2,11 @@
    Версия: меняется здесь и в index.html (?v=...), иначе телефон возьмёт файл из кеша. */
 (function(){
 'use strict';
-var VERSION='1.1.0';
-var BUILD='10.12.2026';
+var VERSION='1.2.0';
+var BUILD='30.12.2026';
+var FINISHED_STAGE_ID='finished';
+var FINISHED_STAGE_NAME='Закончен';
+var FINISHED_STAGE_COLOR='#34C759';
 
 /* ---------------- утилиты ---------------- */
 var WEEK=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
@@ -110,6 +113,15 @@ function tagName(id){ var t=tagById(id); return t?t.name:'—'; }
 function partName(id){ var p=partById(id); return p?p.name:'—'; }
 function stageName(id){ var s=stageById(id); return s?s.name:'—'; }
 function tagColor(id){ var t=tagById(id); return t?t.color:'#8E8E93'; }
+function isFinishedName(name){
+  return String(name==null?'':name).trim().replace(/\s+/g,' ').toLowerCase()===FINISHED_STAGE_NAME.toLowerCase();
+}
+function isFinishedStage(id){ return id===FINISHED_STAGE_ID; }
+function moveFinishedLast(arr){
+  var i=arr.indexOf(FINISHED_STAGE_ID);
+  if(i>=0 && i!==arr.length-1){ arr.splice(i,1); arr.push(FINISHED_STAGE_ID); }
+  return arr;
+}
 function qtyOf(partId,tagId){
   var n=0;
   S.entries.forEach(function(e){ if(e.partId===partId && (!tagId||e.tagId===tagId)) n+=e.qty; });
@@ -235,7 +247,8 @@ function seed(){
     {id:'s7',name:'Пропитка',desc:'Пропитка лаком, сушка 4 часа'},
     {id:'s8',name:'Сборка',desc:'Сборка узла по спецификации'},
     {id:'s9',name:'Резка',desc:'Резка прутка или листа в размер'},
-    {id:'s10',name:'Сушка',desc:'Сушка после пропитки в шкафу'}
+    {id:'s10',name:'Сушка',desc:'Сушка после пропитки в шкафу'},
+    {id:FINISHED_STAGE_ID,name:FINISHED_STAGE_NAME,desc:'Финальный этап: работа завершена',special:'finished',color:FINISHED_STAGE_COLOR}
   ];
   var tg=[
     {id:'t1',name:'Насос НЦ-32',color:'#0A7CFF'},
@@ -244,19 +257,19 @@ function seed(){
     {id:'t4',name:'Клапан КР-15',color:'#AF52DE'}
   ];
   var pr=[
-    {id:'p1',name:'Вал ротора',tags:['t1'],stages:['s1','s3','s6'],desc:'Сталь 40Х, диаметр 32, длина 260'},
-    {id:'p2',name:'Корпус насоса',tags:['t1'],stages:['s2','s4','s6'],desc:'Алюминиевый сплав АК7, литьё'},
-    {id:'p3',name:'Фланец',tags:['t1','t4'],stages:['s1','s4','s6'],desc:'Сталь 20, 6 отверстий диаметром 9'},
-    {id:'p4',name:'Шестерня',tags:['t2'],stages:['s1','s3','s6'],desc:'Сталь 45, модуль 2,5, 24 зуба'},
-    {id:'p5',name:'Крышка редуктора',tags:['t2'],stages:['s2','s5','s6'],desc:'Сплав АК12, герметичность по плоскости разъёма'},
-    {id:'p6',name:'Щётка',tags:['t3'],stages:['s9','s4','s3','s7','s10','s8'],desc:'Электрографит, 20 на 40 на 10'}
+    {id:'p1',name:'Вал ротора',tags:['t1'],stages:['s1','s3','s6',FINISHED_STAGE_ID],desc:'Сталь 40Х, диаметр 32, длина 260'},
+    {id:'p2',name:'Корпус насоса',tags:['t1'],stages:['s2','s4','s6',FINISHED_STAGE_ID],desc:'Алюминиевый сплав АК7, литьё'},
+    {id:'p3',name:'Фланец',tags:['t1','t4'],stages:['s1','s4','s6',FINISHED_STAGE_ID],desc:'Сталь 20, 6 отверстий диаметром 9'},
+    {id:'p4',name:'Шестерня',tags:['t2'],stages:['s1','s3','s6',FINISHED_STAGE_ID],desc:'Сталь 45, модуль 2,5, 24 зуба'},
+    {id:'p5',name:'Крышка редуктора',tags:['t2'],stages:['s2','s5','s6',FINISHED_STAGE_ID],desc:'Сплав АК12, герметичность по плоскости разъёма'},
+    {id:'p6',name:'Щётка',tags:['t3'],stages:['s9','s4','s3','s7','s10','s8',FINISHED_STAGE_ID],desc:'Электрографит, 20 на 40 на 10'}
   ];
   var en=[
     {id:'e1',date:D(0),tagId:'t3',partId:'p6',stageId:'s7',qty:10},
     {id:'e2',date:D(0),tagId:'t1',partId:'p1',stageId:'s1',qty:2},
     {id:'e3',date:D(0),tagId:'t1',partId:'p2',stageId:'s2',qty:1},
     {id:'e4',date:D(0),tagId:'t2',partId:'p4',stageId:'s3',qty:4},
-    {id:'e5',date:D(1),tagId:'t3',partId:'p6',stageId:'s8',qty:7},
+    {id:'e5',date:D(1),tagId:'t3',partId:'p6',stageId:FINISHED_STAGE_ID,qty:7},
     {id:'e6',date:D(1),tagId:'t1',partId:'p1',stageId:'s6',qty:2},
     {id:'e7',date:D(2),tagId:'t1',partId:'p3',stageId:'s1',qty:5},
     {id:'e8',date:D(2),tagId:'t2',partId:'p5',stageId:'s2',qty:6},
@@ -303,7 +316,7 @@ function cardHTML(e,showDate){
   var tn=t?t.name:'—', col=t?t.color:'#999999';
   return '<div class="ecard" data-entry="'+e.id+'">'
     +'<div class="ec-main"><div class="ec-name">'+esc(p?p.name:'—')+'</div>'
-    +'<div class="ec-meta"><span class="sb">'+esc(s?s.name:'—')+'</span>'
+    +'<div class="ec-meta"><span class="sb'+(s&&isFinishedStage(s.id)?' fin':'')+'">'+esc(s?s.name:'—')+'</span>'
     +'<span class="tag-chip" style="color:'+col+';background:'+hexA(col,0.15)+'">'+esc(tn)+'</span>'
     +(showDate?'<span class="ec-tag">'+shortDate(e.date)+'</span>':'')
     +'</div></div><div class="ec-qty">'+e.qty+'</div></div>';
@@ -368,13 +381,13 @@ function renderStats(){
         var nextQ=0;
         for(var i=route.indexOf(sid)+1;i<route.length;i++){ if(byStage[route[i]]){ nextQ=byStage[route[i]]; break; } }
         var rest=Math.max(0,q-nextQ);
-        rows.push({sid:sid,q:rest,last:(sid===route[route.length-1])});
+        rows.push({sid:sid,q:rest,finished:isFinishedStage(sid)});
       });
       if(!rows.length) return;
       block+='<div class="statcard"><div class="spart">'+esc(p.name)+'</div>';
       rows.forEach(function(r){
-        block+='<div class="sline"><span class="sn">'+esc(stageName(r.sid))+'</span><span class="sd"></span>'
-          +'<span class="sv'+(r.q===0?' zero':'')+'">'+r.q+'</span>'+(r.last?'<span class="ok">✓</span>':'')+'</div>';
+        block+='<div class="sline'+(r.finished?' finished':'')+'"><span class="sn">'+esc(stageName(r.sid))+'</span><span class="sd"></span>'
+          +'<span class="sv'+(r.q===0?' zero':'')+'">'+r.q+'</span>'+(r.finished?'<span class="ok">✓</span>':'')+'</div>';
       });
       block+='</div>';
     });
@@ -440,7 +453,9 @@ function renderCat(){
     html+='<div class="card">';
     if(!ss.length) html+='<div class="row" style="color:var(--text2)">Ничего не найдено</div>';
     ss.forEach(function(s){
-      html+='<div class="row" data-stage="'+s.id+'"><div class="grow"><div style="font-weight:700">'+esc(s.name)+'</div>'
+      var fin=isFinishedStage(s.id);
+      html+='<div class="row'+(fin?' finished':'')+'" data-stage="'+s.id+'"><div class="grow"><div class="stage-title">'
+        +(fin?'<span class="finmark">✓</span>':'')+esc(s.name)+'</div>'
         +'<div class="sub">'+esc(s.desc||'без описания')+'</div></div><span class="qty-n">'+entryCountFor('stageId',s.id)+'</span></div>';
     });
     html+='</div>';
@@ -466,7 +481,8 @@ function renderPart(){
   if(!p.stages.length) html+='<div class="row" style="color:var(--text2)">Этапы не заданы</div>';
   p.stages.forEach(function(sid,i){
     var s=stageById(sid); if(!s) return;
-    html+='<div class="p-stage" data-open-stage="'+sid+'"><span class="pnum">'+(i+1)+'</span>'
+    var fin=isFinishedStage(sid);
+    html+='<div class="p-stage'+(fin?' finished':'')+'" data-open-stage="'+sid+'"><span class="pnum">'+(fin?'<span class="finmark">✓</span>':(i+1))+'</span>'
       +'<div style="flex:1;min-width:0"><div class="pstage-n">'+esc(s.name)+'</div>'
       +'<div class="pstage-d">'+esc(s.desc||'без описания')+'</div></div>'
       +'<span class="chev">›</span></div>';
@@ -503,8 +519,9 @@ function renderPartEdit(){
   }).join('')+'<button class="tchip add" data-ptag-new="1">+ тег</button>';
   var stages=pe.stages.map(function(sid,i){
     var s=stageById(sid); if(!s) return '';
-    return '<div class="row" data-pe-stage="'+sid+'"><span class="pnum">'+(i+1)+'</span>'
-      +'<div class="grow"><div style="font-weight:700">'+esc(s.name)+'</div><div class="sub">'+esc(s.desc||'')+'</div></div>'
+    var fin=isFinishedStage(sid);
+    return '<div class="row'+(fin?' finished':'')+'" data-pe-stage="'+sid+'"><span class="pnum">'+(fin?'<span class="finmark">✓</span>':(i+1))+'</span>'
+      +'<div class="grow"><div class="stage-title">'+esc(s.name)+'</div><div class="sub">'+esc(s.desc||'')+'</div></div>'
       +'<button class="close" data-pe-stagedel="'+sid+'">✕</button></div>';
   }).join('');
   var html=''
@@ -544,7 +561,7 @@ function renderExport(){
       var t=tagById(e.tagId),p=partById(e.partId),s=stageById(e.stageId);
       html+='<div class="tl-row"><div class="tl-date">'+shortDate(e.date)+'</div>'
         +'<div class="tl-body"><div class="tl-nm">'+esc(p?p.name:'—')+'</div>'
-        +'<div class="ec-meta"><span class="sb">'+esc(s?s.name:'—')+'</span><span class="ec-tag">'+esc(t?t.name:'—')+'</span></div></div>'
+        +'<div class="ec-meta"><span class="sb'+(s&&isFinishedStage(s.id)?' fin':'')+'">'+esc(s?s.name:'—')+'</span><span class="ec-tag">'+esc(t?t.name:'—')+'</span></div></div>'
         +'<div class="tl-qty">'+e.qty+'</div></div>';
     });
   } else {
@@ -588,7 +605,7 @@ function renderMore(){
     +(hasCustom?'<div class="card"><div class="row" data-colresetall="1"><span class="grow" style="color:var(--accent);font-weight:600">Вернуть цвета темы</span></div></div>':'')
     +'<div class="hint">Данные</div>'
     +'<div class="card">'
-    +'<div class="row" data-open-export="1"><span class="grow">Выгрузка журнала<div class="sub">Excel за выбранный период</div></span><span class="chev">›</span></div>'
+    +'<div class="row" data-open-export="1"><span class="grow">Выгрузка журнала<div class="sub">CSV за выбранный период</div></span><span class="chev">›</span></div>'
     +'<div class="row" id="backupRow"><span class="grow">Сохранить копию базы<div class="sub">Файл JSON на случай смены телефона</div></span><span class="chev">›</span></div>'
     +'<label class="row" for="importFile"><span class="grow">Восстановить из файла<div class="sub">Загрузить копию базы .json</div></span><span class="chev">›</span></label>'
     +'</div>'
@@ -654,6 +671,7 @@ function openEntry(mode,id){
   UI.sheet=st;
   setSheet(mode==='edit'?'Изменить запись':'Новая запись',entryBody(),entryFoot());
   renderSheetTags(); renderSheetPart(); renderSheetStage();
+  updateQtyUI();
 }
 function entryBody(){
   return '<div class="field"><div class="lbl">Дата</div><div class="daterow">'
@@ -663,8 +681,13 @@ function entryBody(){
     +'<div class="field"><div class="lbl">Тег</div><div class="chips" id="fTags"></div><div id="fNewTag"></div></div>'
     +'<div class="field"><div class="lbl">Деталь</div><div id="fPart"></div></div>'
     +'<div class="field"><div class="lbl">Этап</div><div id="fStage"></div></div>'
-    +'<div class="rowin"><div class="lbl">Количество, шт</div><div class="stepper">'
-    +'<button data-q="-1">−</button><span id="fQty">'+UI.sheet.qty+'</span><button data-q="1">+</button></div></div>';
+    +'<div class="rowin qtyrow"><div class="lbl">Количество, шт</div><div class="qty-controls">'
+    +'<button class="qbtn minus" data-q="-10" aria-label="Уменьшить на 10">−10</button>'
+    +'<button class="qbtn minus" data-q="-5" aria-label="Уменьшить на 5">−5</button>'
+    +'<div class="stepper"><button data-q="-1" aria-label="Уменьшить на 1">−</button><span id="fQty">'+UI.sheet.qty+'</span><button data-q="1" aria-label="Увеличить на 1">+</button></div>'
+    +'<button class="qbtn plus" data-q="5" aria-label="Увеличить на 5">+5</button>'
+    +'<button class="qbtn plus" data-q="10" aria-label="Увеличить на 10">+10</button>'
+    +'</div></div>';
 }
 function entryFoot(){
   var s=UI.sheet;
@@ -675,6 +698,15 @@ function canSave(){ var s=UI.sheet; return !!(s&&s.tagId&&s.partId&&s.stageId&&s
 function updateSaveBtn(){
   var b=$('fSave'); if(!b) return;
   b.disabled=!canSave();
+}
+function updateQtyUI(){
+  if(!UI.sheet) return;
+  var q=UI.sheet.qty, out=$('fQty');
+  if(out) out.textContent=q;
+  qsa('[data-q]').forEach(function(b){
+    var d=parseInt(b.getAttribute('data-q'),10);
+    b.disabled=(d<0&&q<=1)||(d>0&&q>=9999);
+  });
 }
 function renderSheetTags(){
   var box=$('fTags'); if(!box) return;
@@ -721,7 +753,8 @@ function renderSheetStage(){
   var html='<div class="chips">';
   p.stages.forEach(function(sid){
     var st=stageById(sid); if(!st) return;
-    html+='<button class="schip'+(s.stageId===sid?' on':'')+'" data-stagepick="'+sid+'">'+esc(st.name)+'</button>';
+    var fin=isFinishedStage(sid);
+    html+='<button class="schip'+(fin?' fin':'')+(s.stageId===sid?' on':'')+'" data-stagepick="'+sid+'">'+(fin?'✓ ':'')+esc(st.name)+'</button>';
   });
   html+='<button class="schip add" data-allstages="1">все этапы</button>';
   html+='<button class="schip add" data-newstage="1">+ новый</button></div>';
@@ -729,7 +762,8 @@ function renderSheetStage(){
     var rest=S.stages.filter(function(st){ return p.stages.indexOf(st.id)<0; });
     if(rest.length){
       html+='<div class="chips" style="margin-top:8px">'+rest.map(function(st){
-        return '<button class="schip'+(s.stageId===st.id?' on':'')+'" data-stagepick="'+st.id+'">'+esc(st.name)+'</button>';
+        var fin=isFinishedStage(st.id);
+        return '<button class="schip'+(fin?' fin':'')+(s.stageId===st.id?' on':'')+'" data-stagepick="'+st.id+'">'+(fin?'✓ ':'')+esc(st.name)+'</button>';
       }).join('')+'</div>';
     }
   }
@@ -775,129 +809,43 @@ function refreshAll(){
   save();
 }
 
-/* ---------------- xlsx ---------------- */
-var CRC_TABLE=(function(){
-  var t=new Uint32Array(256);
-  for(var n=0;n<256;n++){
-    var c=n;
-    for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
-    t[n]=c>>>0;
-  }
-  return t;
-})();
-function crc32(buf){
-  var c=0xFFFFFFFF;
-  for(var i=0;i<buf.length;i++) c=CRC_TABLE[(c^buf[i])&0xFF]^(c>>>8);
-  return (c^0xFFFFFFFF)>>>0;
+/* ---------------- CSV ---------------- */
+function csvCell(value){
+  var s=String(value==null?'':value);
+  return /[";\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 }
-function utf8(str){
-  if(window.TextEncoder) return new TextEncoder().encode(str);
-  var s=unescape(encodeURIComponent(str)),a=new Uint8Array(s.length);
-  for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i);
-  return a;
+function buildCsv(rows){
+  return '\ufeff'+rows.map(function(row){ return row.map(csvCell).join(';'); }).join('\r\n')+'\r\n';
 }
-function zipStore(files){
-  var parts=[],central=[],offset=0;
-  files.forEach(function(f){
-    var name=utf8(f.name), data=f.data, crc=crc32(data);
-    var loc=new Uint8Array(30+name.length), dv=new DataView(loc.buffer);
-    dv.setUint32(0,0x04034b50,true);
-    dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true); dv.setUint16(8,0,true);
-    dv.setUint16(10,0,true); dv.setUint16(12,0,true);
-    dv.setUint32(14,crc,true); dv.setUint32(18,data.length,true); dv.setUint32(22,data.length,true);
-    dv.setUint16(26,name.length,true); dv.setUint16(28,0,true);
-    loc.set(name,30);
-    parts.push(loc,data);
-    var cen=new Uint8Array(46+name.length), cv=new DataView(cen.buffer);
-    cv.setUint32(0,0x02014b50,true);
-    cv.setUint16(4,20,true); cv.setUint16(6,20,true); cv.setUint16(8,0x0800,true);
-    cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
-    cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
-    cv.setUint16(28,name.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
-    cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true);
-    cv.setUint32(42,offset,true);
-    cen.set(name,46);
-    central.push(cen);
-    offset+=loc.length+data.length;
+function buildJournalCsv(list){
+  var rows=[['Дата','Тег','Деталь','Этап','Количество']];
+  list.forEach(function(e){
+    rows.push([fullDate(e.date),tagName(e.tagId),partName(e.partId),stageName(e.stageId),e.qty]);
   });
-  var cdSize=central.reduce(function(a,c){ return a+c.length; },0);
-  var eocd=new Uint8Array(22), ev=new DataView(eocd.buffer);
-  ev.setUint32(0,0x06054b50,true);
-  ev.setUint16(4,0,true); ev.setUint16(6,0,true);
-  ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
-  ev.setUint32(12,cdSize,true); ev.setUint32(16,offset,true); ev.setUint16(20,0,true);
-  return new Blob(parts.concat(central,[eocd]),{type:'application/zip'});
+  return buildCsv(rows);
 }
-function xmlEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]; }); }
-function excelSerial(isoStr){
-  var a=isoStr.split('-');
-  var t=Date.UTC(+a[0],+a[1]-1,+a[2]);
-  return Math.round((t-Date.UTC(1899,11,30))/86400000);
+function finishedStats(range){
+  var map={},order=[];
+  entriesIn(range).forEach(function(e){
+    if(e.stageId!==FINISHED_STAGE_ID) return;
+    var key=e.tagId+'\u0000'+e.partId;
+    if(!map[key]){
+      map[key]={tagId:e.tagId,partId:e.partId,tag:tagName(e.tagId),name:partName(e.partId),qty:0};
+      order.push(key);
+    }
+    map[key].qty+=Number(e.qty)||0;
+  });
+  var items=order.map(function(k){ return map[k]; });
+  items.sort(function(a,b){
+    var byTag=String(a.tag).localeCompare(String(b.tag),'ru');
+    return byTag||String(a.name).localeCompare(String(b.name),'ru');
+  });
+  return items;
 }
-function buildXlsx(rows){
-  var head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  var s=[];
-  s.push('<row r="1">');
-  ['Дата','Тег','Деталь','Этап','Количество'].forEach(function(h,i){
-    s.push('<c r="'+String.fromCharCode(65+i)+'1" s="1" t="inlineStr"><is><t>'+xmlEsc(h)+'</t></is></c>');
-  });
-  s.push('</row>');
-  rows.forEach(function(r,ri){
-    var n=ri+2;
-    s.push('<row r="'+n+'">');
-    s.push('<c r="A'+n+'" s="2"><v>'+r.date+'</v></c>');
-    s.push('<c r="B'+n+'" t="inlineStr"><is><t>'+xmlEsc(r.tag)+'</t></is></c>');
-    s.push('<c r="C'+n+'" t="inlineStr"><is><t>'+xmlEsc(r.part)+'</t></is></c>');
-    s.push('<c r="D'+n+'" t="inlineStr"><is><t>'+xmlEsc(r.stage)+'</t></is></c>');
-    s.push('<c r="E'+n+'"><v>'+r.qty+'</v></c>');
-    s.push('</row>');
-  });
-  var lastRow=Math.max(1,rows.length+1);
-  var sheet=head+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-    +'<dimension ref="A1:E'+lastRow+'"/>'
-    +'<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>'
-    +'<sheetFormatPr defaultRowHeight="15"/>'
-    +'<cols><col min="1" max="1" width="13" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/>'
-    +'<col min="3" max="3" width="24" customWidth="1"/><col min="4" max="4" width="20" customWidth="1"/>'
-    +'<col min="5" max="5" width="12" customWidth="1"/></cols>'
-    +'<sheetData>'+s.join('')+'</sheetData>'
-    +'<autoFilter ref="A1:E'+lastRow+'"/>'
-    +'</worksheet>';
-  var styles=head+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-    +'<numFmts count="1"><numFmt numFmtId="164" formatCode="DD.MM.YYYY"/></numFmts>'
-    +'<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
-    +'<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
-    +'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
-    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-    +'<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-    +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
-    +'<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>'
-    +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
-    +'</styleSheet>';
-  var wb=head+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-    +'<sheets><sheet name="Работы" sheetId="1" r:id="rId1"/></sheets></workbook>';
-  var wbRels=head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-    +'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-    +'</Relationships>';
-  var rels=head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-    +'</Relationships>';
-  var ct=head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-    +'<Default Extension="xml" ContentType="application/xml"/>'
-    +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-    +'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-    +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-    +'</Types>';
-  return zipStore([
-    {name:'[Content_Types].xml',data:utf8(ct)},
-    {name:'_rels/.rels',data:utf8(rels)},
-    {name:'xl/workbook.xml',data:utf8(wb)},
-    {name:'xl/_rels/workbook.xml.rels',data:utf8(wbRels)},
-    {name:'xl/styles.xml',data:utf8(styles)},
-    {name:'xl/worksheets/sheet1.xml',data:utf8(sheet)}
-  ]);
+function buildStatsCsv(range){
+  var rows=[['Тег','Название','Количество']];
+  finishedStats(range).forEach(function(r){ rows.push([r.tag,r.name,r.qty]); });
+  return buildCsv(rows);
 }
 function downloadBlob(blob,filename){
   var url=URL.createObjectURL(blob);
@@ -1006,6 +954,7 @@ document.addEventListener('click',function(ev){
   if(t.closest('#wToday')){ UI.range.to=todayISO(); renderWorks(); return; }
   if(t.closest('#sToday')){ UI.statRange.to=todayISO(); renderStats(); return; }
   if(t.closest('#eToday')){ UI.expRange.to=todayISO(); renderExport(); return; }
+  if(t.closest('#statsCsv')){ exportStatsCsv(); return; }
 
   /* каталог */
   n=t.closest('[data-cat]');
@@ -1097,14 +1046,19 @@ document.addEventListener('click',function(ev){
   if(t.closest('[data-savenewstage]')){
     var sn=($('fStageNewName').value||'').trim();
     if(!sn) return;
+    if(isFinishedName(sn)){ showToast('Этап «Закончен» уже есть в справочнике'); return; }
     var sg={id:uid('s'),name:sn,desc:($('fStageNewDesc').value||'').trim()};
     S.stages.push(sg);
-    var pp=partById(UI.sheet.partId); if(pp) pp.stages.push(sg.id);
+    var pp=partById(UI.sheet.partId); if(pp){ pp.stages.push(sg.id); moveFinishedLast(pp.stages); }
     UI.sheet.stageId=sg.id; UI.sheet.newStage=false;
     renderSheetStage(); updateSaveBtn(); save(); return;
   }
   n=t.closest('[data-q]');
-  if(n){ UI.sheet.qty=clamp(UI.sheet.qty+parseInt(n.getAttribute('data-q'),10),1,9999); $('fQty').textContent=UI.sheet.qty; updateSaveBtn(); return; }
+  if(n){
+    if(!UI.sheet||n.disabled) return;
+    UI.sheet.qty=clamp(UI.sheet.qty+parseInt(n.getAttribute('data-q'),10),1,9999);
+    updateQtyUI(); updateSaveBtn(); return;
+  }
 
   if(t.closest('#fSave')){ saveEntry(); return; }
   if(t.closest('#fDelete')){
@@ -1163,12 +1117,13 @@ document.addEventListener('click',function(ev){
   if(t.closest('#expBack')){ go('more'); return; }
   n=t.closest('[data-exp]');
   if(n){ UI.expView=n.getAttribute('data-exp'); renderExport(); return; }
-  if(t.closest('#expXlsx')){ exportXlsx(); return; }
+  if(t.closest('#expCsv')){ exportJournalCsv(); return; }
   if(t.closest('#expJson')){ exportJson(); return; }
   if(t.closest('#backupRow')){ exportJson(); return; }
   if(t.closest('[data-wipe]')){
     askConfirm('Очистить демо-данные?','Все примеры (детали, теги, записи) будут удалены. Ваши записи, если они есть, останутся.','Очистить',function(){
       S.tags=[];S.stages=[];S.parts=[];S.entries=[];S.demo=false;
+      migrateFinishedStage();
       closeModal(); save(true); go('works');
       showToast('Демо-данные удалены');
     });
@@ -1245,7 +1200,7 @@ function openStagePicker(partId){
     +'<div class="actions"><button class="ghost" data-cancelstage="1">Отмена</button><button class="primary sm" data-savenewstage2="1">Создать</button></div></div>';
   if(avail.length){
     body+='<div class="lbl" style="margin-top:14px">Или выберите из справочника</div><div class="chips">'
-      +avail.map(function(s){ return '<button class="schip" data-attachstage="'+s.id+'">'+esc(s.name)+'</button>'; }).join('')+'</div>';
+      +avail.map(function(s){ return '<button class="schip'+(isFinishedStage(s.id)?' fin':'')+'" data-attachstage="'+s.id+'">'+(isFinishedStage(s.id)?'✓ ':'')+esc(s.name)+'</button>'; }).join('')+'</div>';
   }
   setSheet('Добавить этап',body);
 }
@@ -1258,12 +1213,16 @@ function openStagePickerPe(){
     +'<div class="actions"><button class="ghost" data-cancelstage="1">Отмена</button><button class="primary sm" data-savenewstage2="1">Создать</button></div></div>';
   if(avail.length){
     body+='<div class="lbl" style="margin-top:14px">Или выберите из справочника</div><div class="chips">'
-      +avail.map(function(s){ return '<button class="schip" data-attachstage="'+s.id+'">'+esc(s.name)+'</button>'; }).join('')+'</div>';
+      +avail.map(function(s){ return '<button class="schip'+(isFinishedStage(s.id)?' fin':'')+'" data-attachstage="'+s.id+'">'+(isFinishedStage(s.id)?'✓ ':'')+esc(s.name)+'</button>'; }).join('')+'</div>';
   }
   setSheet('Добавить этап',body);
 }
 function openStageForm(stageId,ctxPartId){
   var st=stageId?stageById(stageId):null;
+  if(st&&isFinishedStage(st.id)){
+    setSheet('Этап «Закончен»','<p class="hint" style="margin:4px 0 12px">Это специальный финальный этап. Он отмечен зелёным, а записи с ним попадают в экспорт статистики. Этап нельзя переименовать или удалить.</p>');
+    return;
+  }
   var body='<div class="field"><div class="lbl">Название</div><input class="input" id="stName" value="'+esc(st?st.name:'')+'" autocomplete="off" placeholder="Например, Шлифовальная"></div>'
     +'<div class="field"><div class="lbl">Описание</div><textarea class="input" id="stDesc" placeholder="Что делается на этапе">'+esc(st?st.desc:'')+'</textarea></div>';
   var foot='<button class="primary" id="stSave">'+(st?'Сохранить':'Создать этап')+'</button>';
@@ -1281,13 +1240,14 @@ function saveStageForm(){
   var name=($('stName').value||'').trim();
   var desc=($('stDesc').value||'').trim();
   if(!name){ $('stName').focus(); return; }
+  if(isFinishedName(name)){ showToast('Этап «Закончен» уже есть в справочнике'); return; }
   if(c.id){
     var st=stageById(c.id); st.name=name; st.desc=desc;
   } else {
     var ns={id:uid('s'),name:name,desc:desc};
     S.stages.push(ns); c.id=ns.id;
-    if(c.part==='pe'){ UI.pe.stages.push(ns.id); }
-    else if(c.part){ var p=partById(c.part); if(p) p.stages.push(ns.id); }
+    if(c.part==='pe'){ UI.pe.stages.push(ns.id); moveFinishedLast(UI.pe.stages); }
+    else if(c.part){ var p=partById(c.part); if(p){ p.stages.push(ns.id); moveFinishedLast(p.stages); } }
   }
   save(true); closeSheetEl();
   if(UI.screen==='part') renderPart();
@@ -1314,15 +1274,19 @@ function openTagForm(tagId,after){
 }
 
 /* ---------------- выгрузка ---------------- */
-function exportXlsx(){
+function exportJournalCsv(){
   var list=sortEntries(entriesIn(UI.expRange));
   if(!list.length){ showToast('За выбранный период записей нет'); return; }
-  var rows=list.map(function(e){
-    return {date:excelSerial(e.date),tag:tagName(e.tagId),part:partName(e.partId),stage:stageName(e.stageId),qty:e.qty};
-  });
-  var blob=buildXlsx(rows);
-  downloadBlob(blob,'raboty-'+UI.expRange.from+'_'+UI.expRange.to+'.xlsx');
-  showToast('Файл Excel сформирован');
+  var blob=new Blob([buildJournalCsv(list)],{type:'text/csv;charset=utf-8'});
+  downloadBlob(blob,'raboty-'+UI.expRange.from+'_'+UI.expRange.to+'.csv');
+  showToast('Файл CSV сформирован');
+}
+function exportStatsCsv(){
+  var stats=finishedStats(UI.statRange);
+  if(!stats.length){ showToast('За выбранный период завершённых деталей нет'); return; }
+  var blob=new Blob([buildStatsCsv(UI.statRange)],{type:'text/csv;charset=utf-8'});
+  downloadBlob(blob,'statistika-'+UI.statRange.from+'_'+UI.statRange.to+'.csv');
+  showToast('Статистика выгружена в CSV');
 }
 function exportJson(){
   var blob=new Blob([JSON.stringify(S)],{type:'application/json'});
@@ -1346,17 +1310,18 @@ function doPartAction(a){
 function attachStage(sid){
   var whom=UI.stagePickFor;
   if(whom==='pe'){
-    if(UI.pe.stages.indexOf(sid)<0) UI.pe.stages.push(sid);
+    if(UI.pe.stages.indexOf(sid)<0){ UI.pe.stages.push(sid); moveFinishedLast(UI.pe.stages); }
     closeSheetEl(); renderPartEdit(); return;
   }
   var p=partById(whom);
-  if(p&&p.stages.indexOf(sid)<0){ p.stages.push(sid); save(true); }
+  if(p&&p.stages.indexOf(sid)<0){ p.stages.push(sid); moveFinishedLast(p.stages); save(true); }
   closeSheetEl(); renderPart();
 }
 function createStageFromPicker(){
   var nameEl=$('nsName'), descEl=$('nsDesc');
   var name=nameEl?(nameEl.value||'').trim():'';
   if(!name){ if(nameEl) nameEl.focus(); return; }
+  if(isFinishedName(name)){ showToast('Этап «Закончен» уже есть в справочнике'); return; }
   var st={id:uid('s'),name:name,desc:descEl?(descEl.value||'').trim():''};
   S.stages.push(st); save(true);
   attachStage(st.id);
@@ -1379,6 +1344,7 @@ function detachStage(){
 function deleteStage(){
   var c=UI.stageCtx||{};
   if(!c.id) return;
+  if(isFinishedStage(c.id)){ showToast('Специальный этап удалить нельзя'); return; }
   if(entryCountFor('stageId',c.id)>0){ showToast('По этапу уже есть записи'); return; }
   askConfirm('Удалить этап?','Этап исчезнет из справочника и из всех деталей.','Удалить',function(){
     S.stages=S.stages.filter(function(s){ return s.id!==c.id; });
@@ -1431,17 +1397,64 @@ function deleteTag(){
 }
 
 /* ---------------- запуск ---------------- */
+function migrateFinishedStage(){
+  var changed=false,legacy={},canonical=null,i;
+  S.stages.forEach(function(st){
+    if(!st) return;
+    if(st.id===FINISHED_STAGE_ID) canonical=st;
+    else if(isFinishedName(st.name)) legacy[st.id]=true;
+  });
+  if(!canonical){
+    canonical={id:FINISHED_STAGE_ID,name:FINISHED_STAGE_NAME,desc:'Финальный этап: работа завершена',special:'finished',color:FINISHED_STAGE_COLOR};
+    S.stages.push(canonical); changed=true;
+  } else {
+    if(canonical.name!==FINISHED_STAGE_NAME){ canonical.name=FINISHED_STAGE_NAME; changed=true; }
+    if(canonical.special!=='finished'){ canonical.special='finished'; changed=true; }
+    if(canonical.color!==FINISHED_STAGE_COLOR){ canonical.color=FINISHED_STAGE_COLOR; changed=true; }
+    if(!canonical.desc){ canonical.desc='Финальный этап: работа завершена'; changed=true; }
+  }
+  S.parts.forEach(function(p){
+    if(!p||!Array.isArray(p.stages)) return;
+    var arr=p.stages,out=[],seen={},had=false;
+    arr.forEach(function(id){
+      var v=(legacy[id]||id===FINISHED_STAGE_ID)?FINISHED_STAGE_ID:id;
+      if(v===FINISHED_STAGE_ID){ had=true; return; }
+      if(!seen[v]){ seen[v]=1; out.push(v); }
+    });
+    if(had) out.push(FINISHED_STAGE_ID);
+    var diff=out.length!==arr.length;
+    if(!diff){ for(i=0;i<out.length;i++){ if(out[i]!==arr[i]){ diff=true; break; } } }
+    if(diff){ p.stages=out; changed=true; }
+  });
+  S.entries.forEach(function(e){
+    if(e&&legacy[e.stageId]){ e.stageId=FINISHED_STAGE_ID; changed=true; }
+  });
+  if(Object.keys(legacy).length){
+    var before=S.stages.length;
+    S.stages=S.stages.filter(function(st){ return st&&!legacy[st.id]; });
+    if(S.stages.length!==before) changed=true;
+  }
+  return changed;
+}
+
 function normalize(){
-  if(!S.settings) S.settings={theme:'system',accent:'#0A7CFF'};
+  var changed=false;
+  if(!S.settings){ S.settings={theme:'system',accent:'#0A7CFF'}; changed=true; }
   if(!S.settings.colors){
     S.settings.colors={};
     if(S.settings.accent) S.settings.colors.accent=S.settings.accent;
+    changed=true;
   }
-  S.entries=S.entries||[]; S.parts=S.parts||[]; S.tags=S.tags||[]; S.stages=S.stages||[];
+  if(!Array.isArray(S.entries)){ S.entries=[]; changed=true; }
+  if(!Array.isArray(S.parts)){ S.parts=[]; changed=true; }
+  if(!Array.isArray(S.tags)){ S.tags=[]; changed=true; }
+  if(!Array.isArray(S.stages)){ S.stages=[]; changed=true; }
+  if(migrateFinishedStage()) changed=true;
   var r=defaultRange();
   UI.range={from:r.from,to:r.to};
   UI.statRange={from:r.from,to:r.to};
   UI.expRange={from:r.from,to:r.to};
+  return changed;
 }
 
 function boot(){
@@ -1456,7 +1469,9 @@ function boot(){
     dbGet('state',function(obj){
       if(obj&&typeof obj==='object'){
         if(!local || (obj.updatedAt||0)>=(local.updatedAt||0)){
-          S=obj; normalize(); applyTheme(); applyAccent(); refreshAll();
+          S=obj;
+          if(normalize()) save(true);
+          applyTheme(); applyAccent(); refreshAll();
           return;
         }
       }
@@ -1487,7 +1502,16 @@ function importJson(file){
   rd.readAsText(file);
 }
 
-window.__rabota={buildXlsx:buildXlsx,state:function(){return S;},version:VERSION,build:BUILD};
+window.__rabota={
+  buildCsv:buildCsv,
+  buildJournalCsv:buildJournalCsv,
+  buildStatsCsv:buildStatsCsv,
+  finishedStats:finishedStats,
+  migrateFinishedStage:migrateFinishedStage,
+  state:function(){return S;},
+  version:VERSION,
+  build:BUILD
+};
 
 if('serviceWorker' in navigator && location.protocol!=='file:'){
   window.addEventListener('load',function(){

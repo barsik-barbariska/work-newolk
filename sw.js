@@ -1,5 +1,5 @@
 /* service worker: оболочка приложения в кеше */
-var CACHE='rabota-v2';
+var CACHE='rabota-v1.2.0';
 var ASSETS=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install',function(e){
