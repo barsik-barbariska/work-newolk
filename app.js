@@ -2,7 +2,7 @@
    Версия: меняется здесь и в index.html (?v=...), иначе телефон возьмёт файл из кеша. */
 (function(){
 'use strict';
-var VERSION='1.2.0';
+var VERSION='1.2.1';
 var BUILD='30.12.2026';
 var FINISHED_STAGE_ID='finished';
 var FINISHED_STAGE_NAME='Закончен';
@@ -374,15 +374,20 @@ function renderStats(){
       byPart[pid].forEach(function(e){ byStage[e.stageId]=(byStage[e.stageId]||0)+e.qty; });
       var route=(p.stages||[]).slice();
       Object.keys(byStage).forEach(function(sid){ if(route.indexOf(sid)<0) route.push(sid); });
-      var rows=[];
+      var rows=[],finishedRows=[];
       route.forEach(function(sid){
         var q=byStage[sid]||0;
         if(!q) return;
-        var nextQ=0;
-        for(var i=route.indexOf(sid)+1;i<route.length;i++){ if(byStage[route[i]]){ nextQ=byStage[route[i]]; break; } }
-        var rest=Math.max(0,q-nextQ);
-        rows.push({sid:sid,q:rest,finished:isFinishedStage(sid)});
+        /* «Закончен» — финальный: его остаток не уменьшается на этапы, подтянутые из старых записей вне маршрута. */
+        var fin=isFinishedStage(sid),rest=q;
+        if(!fin){
+          var nextQ=0;
+          for(var i=route.indexOf(sid)+1;i<route.length;i++){ if(byStage[route[i]]){ nextQ=byStage[route[i]]; break; } }
+          rest=Math.max(0,q-nextQ);
+        }
+        (fin?finishedRows:rows).push({sid:sid,q:rest,finished:fin});
       });
+      rows=rows.concat(finishedRows);
       if(!rows.length) return;
       block+='<div class="statcard"><div class="spart">'+esc(p.name)+'</div>';
       rows.forEach(function(r){
